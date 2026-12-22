@@ -14,6 +14,10 @@ test('takes the discount off the whole sum', () => {
   assert.equal(total([{ price: 250, quantity: 2 }, { price: 500, quantity: 1 }], 10), 900);
 });
 
+test('rounds once on the whole sum, not per line', () => {
+  assert.equal(total([{ price: 5, quantity: 1 }, { price: 5, quantity: 1 }], 50), 5);
+});
+
 test('rounds the discounted total to the nearest cent', () => {
   assert.equal(total([{ price: 999, quantity: 1 }], 10), 899);
 });
@@ -28,6 +32,13 @@ test('rounds half a cent up when the percentage is not exact in binary', () => {
 
 test('accepts a fractional percentage', () => {
   assert.equal(total([{ price: 1000, quantity: 1 }], 12.5), 875);
+});
+
+test('applies a percentage with more than 4 decimal places without rounding it first', () => {
+  assert.equal(total([{ price: 100000000, quantity: 1 }], 0.00004), 99999960);
+  assert.equal(total([{ price: 1000000000, quantity: 1 }], 99.999999), 10);
+  // 1e-7 is written in exponent form when converted to a string.
+  assert.equal(total([{ price: 1000000000, quantity: 1 }], 0.0000001), 999999999);
 });
 
 test('an omitted or undefined discount leaves the total unchanged', () => {
