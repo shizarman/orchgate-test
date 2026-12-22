@@ -49,3 +49,18 @@ test('a discount below 0 throws a RangeError', () => {
 test('a discount above 100 throws a RangeError', () => {
   assert.throws(() => total([{ price: 100, quantity: 1 }], 101), RangeError);
 });
+
+test('a discount that is not a finite number throws a TypeError', () => {
+  const lines = [{ price: 100, quantity: 1 }];
+  for (const discount of [NaN, Infinity, -Infinity, '10', null, true, {}, 10n]) {
+    assert.throws(
+      () => total(lines, discount),
+      { name: 'TypeError', message: /discountPercent/ },
+      `${typeof discount} ${String(discount)} should be rejected`,
+    );
+  }
+});
+
+test('an invalid discount throws even when the order is empty', () => {
+  assert.throws(() => total([], NaN), { name: 'TypeError', message: /discountPercent/ });
+});
