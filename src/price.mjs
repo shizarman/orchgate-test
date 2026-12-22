@@ -26,8 +26,13 @@ function divideRounded(num, den) {
  * result is rounded to the nearest cent, with halves rounded up.
  * The discount is applied exactly at the precision given, so the only rounding
  * is the final one.
+ * Throws a TypeError if discountPercent is given but is not a number, and a
+ * RangeError if it is NaN or outside 0 to 100.
  */
 export function total(lines, discountPercent) {
+  if (discountPercent !== undefined && typeof discountPercent !== 'number') {
+    throw new TypeError('discountPercent must be a number');
+  }
   if (discountPercent !== undefined && !(discountPercent >= 0 && discountPercent <= 100)) {
     throw new RangeError('discountPercent must be between 0 and 100');
   }

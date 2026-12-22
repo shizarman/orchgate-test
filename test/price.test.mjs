@@ -60,6 +60,12 @@ test('rejects a discount outside 0 to 100', () => {
   assert.throws(() => total(lines, NaN), RangeError);
 });
 
+test('rejects a discount that is not a number', () => {
+  const lines = [{ price: 1000, quantity: 1 }];
+  assert.throws(() => total(lines, null), TypeError);
+  assert.throws(() => total(lines, '50'), TypeError);
+});
+
 test('rejects an invalid discount on an empty order', () => {
   assert.throws(() => total([], 101), RangeError);
 });
