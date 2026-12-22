@@ -21,6 +21,8 @@ test('rounds the discounted sum to a whole cent', () => {
   assert.equal(total([{ price: 25, quantity: 1 }], 50), 13);
   // 999 less 12.5% is 874.125
   assert.equal(total([{ price: 999, quantity: 1 }], 12.5), 874);
+  // 500 less 99.9% is exactly 0.5, although 100 - 99.9 is slightly below 0.1 in floating point
+  assert.equal(total([{ price: 500, quantity: 1 }], 99.9), 1);
 });
 
 test('rounds once for the whole order, not per line', () => {

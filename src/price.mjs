@@ -8,5 +8,6 @@ export function total(lines, discountPercent) {
   if (discountPercent < 0 || discountPercent > 100) {
     throw new RangeError('discountPercent must be between 0 and 100');
   }
-  return Math.round((sum * (100 - discountPercent)) / 100);
+  // toFixed removes floating-point error, so that exact half cents round up
+  return Math.round(Number(((sum * (100 - discountPercent)) / 100).toFixed(6)));
 }
