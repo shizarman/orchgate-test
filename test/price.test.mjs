@@ -9,3 +9,41 @@ test('adds up every line', () => {
 test('an empty order costs nothing', () => {
   assert.equal(total([]), 0);
 });
+
+test('takes the discount off the sum', () => {
+  assert.equal(total([{ price: 250, quantity: 2 }, { price: 100, quantity: 1 }], 10), 540);
+});
+
+test('rounds the discounted sum to a whole cent', () => {
+  // 999 less 10% is 899.1
+  assert.equal(total([{ price: 999, quantity: 1 }], 10), 899);
+  // 25 less 50% is 12.5, and half a cent rounds up
+  assert.equal(total([{ price: 25, quantity: 1 }], 50), 13);
+  // 999 less 12.5% is 874.125
+  assert.equal(total([{ price: 999, quantity: 1 }], 12.5), 874);
+});
+
+test('rounds once for the whole order, not per line', () => {
+  // 25 + 25 less 50% is 25; rounding each line would give 26
+  assert.equal(total([{ price: 25, quantity: 1 }, { price: 25, quantity: 1 }], 50), 25);
+});
+
+test('without a discount the sum is unchanged', () => {
+  const lines = [{ price: 333, quantity: 3 }];
+  assert.equal(total(lines), 999);
+  assert.equal(total(lines, undefined), 999);
+});
+
+test('accepts discounts of 0 and 100 percent', () => {
+  const lines = [{ price: 999, quantity: 1 }];
+  assert.equal(total(lines, 0), 999);
+  assert.equal(total(lines, 100), 0);
+});
+
+test('a discount below 0 throws a RangeError', () => {
+  assert.throws(() => total([{ price: 100, quantity: 1 }], -1), RangeError);
+});
+
+test('a discount above 100 throws a RangeError', () => {
+  assert.throws(() => total([{ price: 100, quantity: 1 }], 101), RangeError);
+});
