@@ -22,6 +22,10 @@ test('rounds half a cent up', () => {
   assert.equal(total([{ price: 5, quantity: 1 }], 50), 3);
 });
 
+test('rounds half a cent up when the percentage is not exact in binary', () => {
+  assert.equal(total([{ price: 1000, quantity: 1 }], 99.45), 6);
+});
+
 test('accepts a fractional percentage', () => {
   assert.equal(total([{ price: 1000, quantity: 1 }], 12.5), 875);
 });
