@@ -181,3 +181,23 @@ The newest order date comes first. Orders with the same date show the most recen
 Use `--file` to read the orders from another file: `node src/list-orders.mjs --file data/orders.json`.
 
 If there are no orders, the command prints `No orders found.`. A missing or empty file counts as having no orders, so check the path if you do not expect this message. If the file is invalid, the command prints a message and ends with exit code 1. The command never changes the file.
+
+### Cancel an order
+
+Give the id of the order, as printed when you saved it or shown in the list:
+
+```bash
+node src/cancel-order.mjs 0b0f6c1e-6d0f-4c55-9a53-2f1f5f0f7a11
+```
+
+This sets the status of the order to `cancelled` in `orders.json` in the folder where you run the command, and prints:
+
+```text
+Cancelled order 0b0f6c1e-6d0f-4c55-9a53-2f1f5f0f7a11 in orders.json
+```
+
+The order stays in the file and in the list, and nothing else about it changes. There is no command to undo a cancellation. If the order is already cancelled, the command says so and leaves the file unchanged.
+
+Use `--file` to cancel an order in another file: `node src/cancel-order.mjs --file data/orders.json 0b0f6c1e-6d0f-4c55-9a53-2f1f5f0f7a11`.
+
+If the id is missing or unknown, or the orders file is missing or invalid, the command prints a message, ends with exit code 1 and leaves the file unchanged. Do not cancel an order while another command is saving to the same file.
