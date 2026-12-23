@@ -10,6 +10,41 @@ test('an empty order costs nothing', () => {
   assert.equal(total([]), 0);
 });
 
+test('a negative price throws a RangeError', () => {
+  const lines = [{ price: -1, quantity: 1 }];
+  assert.throws(() => total(lines), { name: 'RangeError', message: /^price/ });
+  assert.throws(() => total(lines, 10), { name: 'RangeError', message: /^price/ });
+});
+
+test('a negative quantity throws a RangeError', () => {
+  const lines = [{ price: 100, quantity: -1 }];
+  assert.throws(() => total(lines), { name: 'RangeError', message: /^quantity/ });
+  assert.throws(() => total(lines, 10), { name: 'RangeError', message: /^quantity/ });
+});
+
+test('a negative price and a negative quantity do not cancel out', () => {
+  assert.throws(
+    () => total([{ price: -100, quantity: -1 }]),
+    { name: 'RangeError', message: /^price/ },
+  );
+});
+
+test('one negative line makes an otherwise valid order throw', () => {
+  assert.throws(
+    () => total([{ price: 250, quantity: 2 }, { price: 100, quantity: -1 }]),
+    { name: 'RangeError', message: /^quantity/ },
+  );
+});
+
+test('accepts a price of 0 and a quantity of 0', () => {
+  assert.equal(total([{ price: 0, quantity: 3 }]), 0);
+  assert.equal(total([{ price: 100, quantity: 0 }]), 0);
+  assert.equal(
+    total([{ price: 0, quantity: 3 }, { price: 100, quantity: 0 }, { price: 250, quantity: 2 }]),
+    500,
+  );
+});
+
 test('takes the discount off the sum', () => {
   assert.equal(total([{ price: 250, quantity: 2 }, { price: 100, quantity: 1 }], 10), 540);
 });
