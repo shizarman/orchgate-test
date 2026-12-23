@@ -20,3 +20,11 @@ export function total(lines, discountPercent) {
   // toFixed removes floating-point error, so that exact half cents round up
   return Math.round(Number(((sum * (100 - discountPercent)) / 100).toFixed(6)));
 }
+
+/**
+ * Returns a price as text with two decimals, for example 1250 becomes '12.50'.
+ * The price is a whole number of cents and may be negative.
+ */
+export function formatPrice(cents) {
+  return (cents / 100).toFixed(2);
+}

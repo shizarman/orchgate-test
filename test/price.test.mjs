@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { total } from '../src/price.mjs';
+import { formatPrice, total } from '../src/price.mjs';
 
 test('adds up every line', () => {
   assert.equal(total([{ price: 250, quantity: 2 }, { price: 100, quantity: 1 }]), 600);
@@ -98,4 +98,19 @@ test('a discount that is not a finite number throws a TypeError', () => {
 
 test('an invalid discount throws even when the order is empty', () => {
   assert.throws(() => total([], NaN), { name: 'TypeError', message: /discountPercent/ });
+});
+
+test('formats a price in cents as text with two decimals', () => {
+  assert.equal(formatPrice(1250), '12.50');
+  assert.equal(formatPrice(5), '0.05');
+  assert.equal(formatPrice(0), '0.00');
+});
+
+test('formats a negative price with a leading minus sign', () => {
+  assert.equal(formatPrice(-1250), '-12.50');
+  assert.equal(formatPrice(-5), '-0.05');
+});
+
+test('formats a large price without a thousands separator', () => {
+  assert.equal(formatPrice(123456789), '1234567.89');
 });
