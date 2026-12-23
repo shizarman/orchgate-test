@@ -22,6 +22,26 @@ export function total(lines, discountPercent) {
 }
 
 /**
+ * Returns the tax of a whole order in cents, to be added on top of the prices.
+ * Each line may have a taxPercent (0 to 100); a line without it has no tax.
+ * The tax is calculated before any order discount and rounded once for the whole order.
+ * Throws a RangeError if a line has a price or a quantity below 0, or a taxPercent that is
+ * not a finite number from 0 to 100.
+ */
+export function tax(lines) {
+  const sum = lines.reduce((acc, { price, quantity, taxPercent = 0 }) => {
+    if (price < 0) throw new RangeError('price must not be below 0');
+    if (quantity < 0) throw new RangeError('quantity must not be below 0');
+    if (!Number.isFinite(taxPercent) || taxPercent < 0 || taxPercent > 100) {
+      throw new RangeError('taxPercent must be a number between 0 and 100');
+    }
+    return acc + price * quantity * taxPercent;
+  }, 0);
+  // toFixed removes floating-point error, so that exact half cents round up
+  return Math.round(Number((sum / 100).toFixed(6)));
+}
+
+/**
  * Returns a price as text with two decimals, for example 1250 becomes '12.50'.
  * The price is a whole number of cents and may be negative.
  */
