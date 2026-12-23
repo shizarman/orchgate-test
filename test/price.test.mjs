@@ -100,6 +100,48 @@ test('an invalid discount throws even when the order is empty', () => {
   assert.throws(() => total([], NaN), { name: 'TypeError', message: /discountPercent/ });
 });
 
+test('takes the coupon off after the discount', () => {
+  // 10000 less 10% is 9000, less 500 is 8500; the coupon first would give 8550
+  assert.equal(total([{ price: 10000, quantity: 1 }], 10, 500), 8500);
+});
+
+test('rounds the discounted sum before taking off the coupon', () => {
+  // 25 less 50% is 12.5, which rounds up to 13, less 3 is 10
+  assert.equal(total([{ price: 25, quantity: 1 }], 50, 3), 10);
+});
+
+test('takes the coupon off once for the whole order when there is no discount', () => {
+  const lines = [{ price: 250, quantity: 2 }, { price: 100, quantity: 1 }];
+  assert.equal(total(lines, undefined, 150), 450);
+});
+
+test('an omitted coupon or a coupon of 0 changes nothing', () => {
+  const lines = [{ price: 999, quantity: 1 }];
+  assert.equal(total(lines, 10), 899);
+  assert.equal(total(lines, 10, undefined), 899);
+  assert.equal(total(lines, 10, 0), 899);
+  assert.equal(total(lines, undefined, 0), 999);
+});
+
+test('a coupon never brings the total below 0', () => {
+  const lines = [{ price: 1000, quantity: 1 }];
+  assert.equal(total(lines, 10, 899), 1);
+  assert.equal(total(lines, 10, 900), 0);
+  assert.equal(total(lines, 10, 901), 0);
+  assert.equal(total(lines, undefined, 1001), 0);
+  assert.equal(total([], undefined, 500), 0);
+});
+
+test('a negative coupon throws a RangeError', () => {
+  const lines = [{ price: 100, quantity: 1 }];
+  const expected = { name: 'RangeError', message: /^couponCents/ };
+  assert.throws(() => total(lines, undefined, -1), expected);
+  assert.throws(() => total(lines, 10, -1), expected);
+  // also when the total would be 0
+  assert.throws(() => total(lines, 100, -1), expected);
+  assert.throws(() => total([], undefined, -1), expected);
+});
+
 test('formats a price in cents as text with two decimals', () => {
   assert.equal(formatPrice(1250), '12.50');
   assert.equal(formatPrice(5), '0.05');
