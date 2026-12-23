@@ -162,3 +162,22 @@ Cancelled orders are left out of all three figures. The sum and the average are 
 Use `--file` to read the orders from another file: `node src/report.mjs --file data/orders.json 2026-01`. A missing file counts as having no orders, so check the path if you see zeros that you do not expect.
 
 If the month or the orders file is invalid, the command prints a message and ends with exit code 1.
+
+### List all orders
+
+```bash
+node src/list-orders.mjs
+```
+
+This reads `orders.json` in the folder where you run the command, and prints the id, date, status and total of every saved order. With the order saved above and a later one, it prints:
+
+```text
+7c9e6679-7425-40de-944b-e07fc1f90ae7  2026-02-03  active  12.50
+0b0f6c1e-6d0f-4c55-9a53-2f1f5f0f7a11  2026-01-31  active  0.50
+```
+
+The newest order date comes first. Orders with the same date show the most recently saved first. The total is an amount such as `12.50`, not in cents, and does not include tax or shipping. Cancelled orders are included, with the status `cancelled`. A line break or another hidden character in an id is shown as `?`.
+
+Use `--file` to read the orders from another file: `node src/list-orders.mjs --file data/orders.json`.
+
+If there are no orders, the command prints `No orders found.`. A missing or empty file counts as having no orders, so check the path if you do not expect this message. If the file is invalid, the command prints a message and ends with exit code 1. The command never changes the file.
