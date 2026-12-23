@@ -140,3 +140,25 @@ There is one row for each order, sorted by date and then by id. `lines` is the n
 Use `--file` to read the orders from another file: `node src/export-orders.mjs --file data/orders.json 2026-01`. The CSV file is still written to the folder where you run the command.
 
 If the month is invalid, or the orders file is missing or invalid, the command prints a message, ends with exit code 1 and writes no CSV file. Git does not ignore the CSV files either, so take care not to commit them.
+
+### Show a monthly report
+
+Give the month as `YYYY-MM`:
+
+```bash
+node src/report.mjs 2026-01
+```
+
+This reads `orders.json` in the folder where you run the command, and prints the number of orders dated in that month, their sum and the average order. The order saved above gives:
+
+```text
+Orders: 1
+Sum: 0.50
+Average: 0.50
+```
+
+Cancelled orders are left out of all three figures. The sum and the average are amounts such as `12.50`, not in cents, and do not include tax or shipping. The average is rounded to a whole cent, with half a cent rounded up. A month with no orders to count shows `0` orders, and `0.00` for the sum and the average.
+
+Use `--file` to read the orders from another file: `node src/report.mjs --file data/orders.json 2026-01`. A missing file counts as having no orders, so check the path if you see zeros that you do not expect.
+
+If the month or the orders file is invalid, the command prints a message and ends with exit code 1.
