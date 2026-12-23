@@ -46,3 +46,34 @@ console.log(shipping(540)); // 499
 ```
 
 Shipping costs 499 cents. It is free from a sum of 5000 cents, and an empty order with a sum of 0 has no shipping cost. `total` does not include shipping.
+
+### Print a receipt
+
+Save an order as `order.json` in the root of the repository:
+
+```json
+{
+  "lines": [
+    { "name": "Coffee", "quantity": 2, "price": 250 },
+    { "name": "Tea", "quantity": 1, "price": 100 }
+  ],
+  "discountPercent": 10
+}
+```
+
+Then run:
+
+```bash
+node src/receipt.mjs order.json
+```
+
+This prints:
+
+```text
+Coffee: 2 x 250c
+Tea: 1 x 100c
+Discount 10%: -60c
+Total: 540c
+```
+
+`name` cannot contain control characters, such as a line break. `price` is the price of one unit in whole cents, and `c` stands for cents. `quantity` is a whole number, and `discountPercent` is optional. The receipt does not include tax or shipping. If the file is missing, cannot be read or holds an invalid order, the command prints a message and ends with exit code 1.
