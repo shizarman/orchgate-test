@@ -119,3 +119,24 @@ Each order gets its own unique `id`, and a new order has the status `active`. On
 A product name cannot be empty or contain control characters, a quantity is a whole number of at least 1, and a unit price is 0 or more. If the input or the existing file is invalid, the command prints a message, ends with exit code 1 and leaves the file unchanged. Do not run several saves on the same file at the same time.
 
 Git does not ignore `orders.json`, so take care not to commit real orders.
+
+### Export the orders of one month
+
+Give the month as `YYYY-MM`:
+
+```bash
+node src/export-orders.mjs 2026-01
+```
+
+This reads `orders.json` in the folder where you run the command, and writes the orders dated in that month to `orders-2026-01.csv` in the same folder. An existing file with that name is overwritten. The order saved above gives:
+
+```csv
+id,date,status,lines,total
+0b0f6c1e-6d0f-4c55-9a53-2f1f5f0f7a11,2026-01-31,active,2,0.50
+```
+
+There is one row for each order, sorted by date and then by id. `lines` is the number of lines in the order. `total` is an amount such as `12.50`, not in cents, and does not include tax or shipping. Cancelled orders are included, with the status `cancelled`. A month without orders gives a file with only the header row.
+
+Use `--file` to read the orders from another file: `node src/export-orders.mjs --file data/orders.json 2026-01`. The CSV file is still written to the folder where you run the command.
+
+If the month is invalid, or the orders file is missing or invalid, the command prints a message, ends with exit code 1 and writes no CSV file. Git does not ignore the CSV files either, so take care not to commit them.
